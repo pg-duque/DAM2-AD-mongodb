@@ -98,12 +98,73 @@ db.productos.find({ precio: { $gt: 100} })
 ```js
 db.productos.find({ nombre: { $regex: "movil"} })
 ```
-##
+## 19. Encuentra los productos que tienen el campo descuento
+
+```js
+db.productos.find({ descuento: { $exists: true } });
+```
+## 20. Busca los productos que no tienen descuento definido
+```js
+db.productos.find({ descuento: null });
+```
+
+## 21. Comprueba qué productos tienen el precio almacenado como número
+
+```js
+db.productos.find({ precio: { $type: "number" } })
+```
+
+## 22. Encuentra los productos cuyo precio de venta sea superior a su coste
+
+```js
+db.productos.find({ $expr: { $gt: ["$precioVenta", "$coste"] } });
+
+```
+
+## 23.
 
 ```js
 
 ```
-##
+
+## 24.
+
+```js
+
+```
+
+## 25.
+
+```js
+
+```
+
+## 26.
+
+```js
+
+```
+
+## 27. 
+
+```js
+
+```
+
+## 28.
+
+```js
+
+```
+
+## 29.
+
+```js
+
+```
+
+## 30.
+
 ```js
 
 ```
