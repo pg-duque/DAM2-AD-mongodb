@@ -482,61 +482,125 @@ db.productos.find(
 
 ```js
 db.productos.updateOne(
-    { codigo: "P780", "valoraciones.usuario": "ana"},
-    {
-        $set: {
-            "valoraciones.$.nota": 5
-        }
-    }
+    { codigo: "P001", "valoraciones.usuario": "ana" },
+    { $set: { "valoraciones.$.nota": 5 } }
 )
 ```
 
 ## 52. Incrementa en una unidad las notas de todas las valoraciones de un producto de prueba, sin superar el valor máximo permitido que hayas establecido.
 
 ```js
-
+db.productos.updateOne(
+    { codigo: "P001" },
+    { $inc: { "valoraciones.$[valoracion].nota": 1 } },
+    {
+        arrayFilters: [
+            { "valoracion.nota": { $gte: 0, $lte: 4 } }
+        ]
+    }
+)
 ```
 
 ## 53. Calcula el número de productos, el precio medio y el stock total de cada categoría.
 
 ```js
-
+db.productos.aggregate([
+    {
+        $group: {
+            _id: "$categoria",
+            numeroProductos: { $sum: 1 },
+            precioMedio: { $avg: "$precio" },
+            stockTotal: { $sum: "$stock" }
+        }
+    }
+])
 ```
 
 ## 54. Obtén el precio máximo y mínimo de cada categoría.
 
 ```js
-
+db.productos.aggregate([
+    {
+        $group: {
+            _id: "$categoria",
+            precioMaximo: { $max: "$precio" },
+            precioMinimo: { $min: "$precio" }
+        }
+    }
+])
 ```
 
 ## 55. Calcula el margen de beneficio de cada producto (precio - coste).
 
 ```js
-
+db.productos.aggregate([
+    {
+        $project: {
+            _id: 0,
+            nombre: 1,
+            precio: 1,
+            coste: 1,
+            margen: { $subtract: ["$precio", "$coste"] }
+        }
+    }
+])
 ```
 
 ## 56. Calcula el valor total del inventario por categoría (precio × stock).
 
 ```js
-
+db.productos.aggregate([
+    {
+        $group: {
+            _id: "$categoria",
+            valorInventario: {
+                $sum: { $multiply: ["$precio", "$stock"] }
+            }
+        }
+    }
+])
 ```
 
 ## 57. Ordena las categorías según su precio medio, de mayor a menor.
 
 ```js
-
+db.productos.aggregate([
+    {
+        $group: {
+            _id: "$categoria",
+            precioMedio: { $avg: "$precio" }
+        }
+    },
+    { $sort: { precioMedio: -1 } }
+])
 ```
 
 ## 58. Obtén una lista de los nombres de los productos agrupados por categoría.
 
 ```js
-
+db.productos.aggregate([
+    {
+        $group: {
+            _id: "$categoria",
+            productos: { $push: "$nombre" }
+        }
+    }
+])
 ```
 
 ## 59. Descubre qué etiquetas son las más utilizadas.
 
 ```js
-
+db.productos.aggregate([
+    { $unwind: "$etiquetas" },
+    {
+        $group: {
+            _id: "$etiquetas",
+            veces: { $sum: 1 }
+        }
+    },
+    { $sort: { veces: -1 } }
+])
 ```
 
 ## 60. Genera un informe que incluya, en una única consulta:
